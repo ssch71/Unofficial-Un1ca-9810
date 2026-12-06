@@ -37,7 +37,9 @@ refresh_partitions()
     busybox blockdev --rereadpt "$DISK" 2>/dev/null || true
     partprobe "$DISK" 2>/dev/null || true
     SGDISK="$(find_sgdisk 2>/dev/null || true)"
-    [ -n "$SGDISK" ] && "$SGDISK" --verify "$DISK" >/dev/null 2>&1 || true
+    if [ -n "$SGDISK" ]; then
+        "$SGDISK" --verify "$DISK" >/dev/null 2>&1 || true
+    fi
 
     if [ -w /sys/block/sda/device/rescan ]; then
         echo 1 > /sys/block/sda/device/rescan 2>/dev/null || true

@@ -7,7 +7,7 @@ META="$SRC_DIR/platform/exynos9810/metadata"
 LOG_STEP_IN "- Installing Exynos9810 vendor and odm"
 for p in vendor odm; do
     src="$BLOBS/$p"; [[ "$p" == "odm" ]] && src="$BLOBS/odm_partition"
-    rm -rf "$WORK_DIR/$p"
+    rm -rf "${WORK_DIR:?}/$p"
     mkdir -p "$WORK_DIR/$p"
     EVAL "cp -a \"$src/.\" \"$WORK_DIR/$p/\"" || exit 1
     cp -a "$META/fs_config-$p" "$WORK_DIR/configs/fs_config-$p"
@@ -22,7 +22,7 @@ if [[ "$TARGET_CODENAME" != "star2lte" ]]; then
     OVERLAY="$BLOBS/device/$TARGET_CODENAME/vendor"
     EVAL "cp -a \"$OVERLAY/.\" \"$WORK_DIR/vendor/\"" || exit 1
     while IFS= read -r f; do
-        rel="${f#$OVERLAY/}"
+        rel="${f#"$OVERLAY"/}"
         grep -q "^vendor/$rel " "$WORK_DIR/configs/fs_config-vendor" && continue
         case "$rel" in
             bin/*) SET_METADATA "vendor" "$rel" 0 2000 755 "u:object_r:vendor_file:s0" ;;

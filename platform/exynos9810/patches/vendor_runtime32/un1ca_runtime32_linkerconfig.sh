@@ -8,8 +8,12 @@
 # the whole file first and only opens it for writing once the edit is known to
 # apply, so a failure leaves the generated config untouched.
 CONFIG="${1:-/linkerconfig/ld.config.txt}"
+# ${LIB} is expanded by the linker, not by the shell
+# shellcheck disable=SC2016
 BASE_PATH='namespace.default.search.paths += /vendor/${LIB}'
+# shellcheck disable=SC2016
 RUNTIME_PATH='namespace.default.search.paths += /vendor/${LIB}/runtime32'
+# shellcheck disable=SC2016
 OMX_PATH='namespace.default.search.paths += /vendor/${LIB}/runtime32/omx'
 
 attempt=0

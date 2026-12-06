@@ -14,6 +14,7 @@ mkdir -p "$W/stubs" "$W/classes" "$W/dex"
 javac -source 8 -target 8 -nowarn -cp "$JAR" -d "$W/stubs" "$HERE"/stubs/android/os/*.java
 javac -source 8 -target 8 -nowarn -cp "$JAR:$W/stubs" -d "$W/classes" \
     "$HERE"/com/samsung/android/app/ledcover/common/*.java
+# shellcheck disable=SC2046
 "$BT/d8" --release --min-api 28 --lib "$JAR" --classpath "$W/stubs" --output "$W/dex" \
     $(find "$W/classes" -name '*.class')
 (cd "$W/dex" && zip -q "$W/bridge.jar" classes.dex)

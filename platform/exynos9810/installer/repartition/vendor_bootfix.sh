@@ -22,8 +22,12 @@ run_quiet()
 cleanup_mounts()
 {
     run_quiet umount "$VENDOR_MNT" || true
-    [ "$SYSTEM_TEMP_MOUNTED" = true ] && run_quiet umount "$SYSTEM_MNT" || true
-    [ "$EFS_TEMP_MOUNTED" = true ] && run_quiet umount "$EFS_MNT" || true
+    if [ "$SYSTEM_TEMP_MOUNTED" = true ]; then
+        run_quiet umount "$SYSTEM_MNT" || true
+    fi
+    if [ "$EFS_TEMP_MOUNTED" = true ]; then
+        run_quiet umount "$EFS_MNT" || true
+    fi
 }
 
 trap cleanup_mounts EXIT

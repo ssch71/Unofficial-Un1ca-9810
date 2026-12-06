@@ -259,6 +259,7 @@ EOF
             '    const/4 v0, 0x7\n\n    if-eq p1, v0, :cond_3\n\n    const/16 v0, 0xe' \
             || ABORT "Failed to bind LedCoverService for the LED View Cover"
     fi
+    # shellcheck disable=SC2016
     for COVER_AUTH_PATCH in \
         '-$$Nest$mhandleAuthResponse(Lcom/samsung/accessory/manager/authentication/cover/CoverAuthenticator;Landroid/os/Message;)V|if-ne v11, v13, :cond_5|goto :cond_5' \
         'setCoverVerified(ZLcom/samsung/accessory/manager/authentication/cover/CoverInfo;Lcom/samsung/accessory/manager/authentication/AuthenticationResult;)V|if-ne v9, v7, :cond_1|goto :cond_1'; do

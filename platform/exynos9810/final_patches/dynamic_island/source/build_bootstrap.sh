@@ -12,6 +12,7 @@ trap 'rm -rf "$W"' EXIT
 
 mkdir -p "$W/classes" "$W/dex"
 javac -source 8 -target 8 -nowarn -cp "$JAR" -d "$W/classes" "$HERE/Bootstrap.java"
+# shellcheck disable=SC2046
 "$BT/d8" --release --min-api 28 --lib "$JAR" --output "$W/dex" $(find "$W/classes" -name '*.class')
 (cd "$W/dex" && zip -q "$W/bootstrap.jar" classes.dex)
 "$APKTOOL" d -f -o "$W/out" "$W/bootstrap.jar" > /dev/null

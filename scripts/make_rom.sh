@@ -126,7 +126,7 @@ trap 'echo' INT
 
 if $BUILD_ROM; then
     if $RESUME && [ -d "$WORK_DIR/.applied" ]; then
-        LOGW "Resuming: keeping the work dir, skipping $(ls "$WORK_DIR/.applied" | wc -l) applied modules"
+        LOGW "Resuming: keeping the work dir, skipping $(find "$WORK_DIR/.applied" -mindepth 1 -maxdepth 1 | wc -l) applied modules"
         export UNICA_RESUME=true
     else
         RESUME=false

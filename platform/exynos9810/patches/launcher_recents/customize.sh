@@ -19,6 +19,7 @@ unset _WS_SRC _TW_DIR
 
 # Show the Finder button next to the Google search bar by default. The search bar itself is
 # already on by default outside China; the Finder button defaulted to off.
+# shellcheck disable=SC2016
 SMALI_PATCH "system" "system/priv-app/TouchWizHome_2017/TouchWizHome_2017.apk" \
     "smali_classes4/com/honeyspace/ui/common/preference/CommonSettingsDataSourceImpl.smali" "replace" \
     '<init>(Landroid/content/Context;Lkotlinx/coroutines/CoroutineScope;)V' \

@@ -43,9 +43,11 @@ TMP="$(mktemp)"
     [ -f "$SRC_FW/fs_config-product" ] && grep -E '^product/' "$SRC_FW/fs_config-product"
 } | sed 's|^product/|system/product/|' | awk '!seen[$1]++' > "$TMP" || true
 sed -i -E '/^product /d; /^system\/product( |\/)/d' "$FS"
-echo "product 0 0 644 capabilities=0x0" >> "$FS"
-echo "system/product 0 0 755 capabilities=0x0" >> "$FS"
-cat "$TMP" >> "$FS"
+{
+    echo "product 0 0 644 capabilities=0x0"
+    echo "system/product 0 0 755 capabilities=0x0"
+    cat "$TMP"
+} >> "$FS"
 while IFS= read -r -d "" REL; do
     P="system/product/$REL"
     grep -q -F "$P " "$TMP" && continue

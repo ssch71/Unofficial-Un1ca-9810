@@ -22,6 +22,7 @@ SIDE_FP_FITS()
              "system system/framework/services.jar services.jar" \
              "system system/priv-app/SecSettings/SecSettings.apk SecSettings.apk" \
              "system_ext priv-app/SystemUI/SystemUI.apk SystemUI.apk"; do
+        # shellcheck disable=SC2086
         set -- $P
         DECODE_APK "$1" "$2" || return 1
         if ! LC_ALL=C git apply --check --directory="$APKTOOL_DIR/$1/${2//system\//}" --unsafe-paths \
@@ -29,7 +30,7 @@ SIDE_FP_FITS()
            ! LC_ALL=C git apply --reverse --check --directory="$APKTOOL_DIR/$1/${2//system\//}" --unsafe-paths \
                 "$MODPATH/fingerprint/side_fp/$3/0001-Add-side-fingerprint-sensor-support.patch" &> /dev/null; then
             LOGW "Side fingerprint support does not fit this donor ($3), skipping the block"
-            echo "${MODPATH#$SRC_DIR/}: side/rear fingerprint block ($3 patch does not fit)" >> "$WORK_DIR/.deferred_patches"
+            echo "${MODPATH#"$SRC_DIR"/}: side/rear fingerprint block ($3 patch does not fit)" >> "$WORK_DIR/.deferred_patches"
             return 1
         fi
     done

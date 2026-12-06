@@ -16,12 +16,14 @@ build() { # <name> <stub dir or -> <out smali dir> <java files...>
     local cp="$ANDROID_JAR" d8cp=()
     mkdir -p "$TMP/$name/stubs" "$TMP/$name/cls" "$TMP/$name/dex"
     if [ "$stubs" != "-" ]; then
+        # shellcheck disable=SC2046
         javac -source 11 -target 11 -Xlint:-options -nowarn -cp "$ANDROID_JAR" \
             -d "$TMP/$name/stubs" $(find "$stubs" -name '*.java')
         cp="$cp:$TMP/$name/stubs"
         d8cp=(--classpath "$TMP/$name/stubs")
     fi
     javac -source 11 -target 11 -Xlint:-options -nowarn -cp "$cp" -d "$TMP/$name/cls" "$@"
+    # shellcheck disable=SC2046
     java -cp "$R8_JAR" com.android.tools.r8.D8 --min-api 34 --lib "$ANDROID_JAR" "${d8cp[@]}" \
         --output "$TMP/$name/dex" $(find "$TMP/$name/cls" -name '*.class')
     rm -rf "$out"

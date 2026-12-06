@@ -86,6 +86,7 @@ SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     'new-instance p0, Lcom/android/settingslib/search/SearchIndexableResourcesMobile;' \
     'new-instance p0, Lio/mesalabs/unica/search/UnicaSearchIndexableResources;' \
     > /dev/null
+# shellcheck disable=SC2016
 SMALI_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     "smali/com/android/settings/search/SearchFeatureProviderImpl\$\$ExternalSyntheticLambda0.smali" "replace" \
     'invoke()Ljava/lang/Object;' \

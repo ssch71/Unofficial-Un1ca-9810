@@ -285,7 +285,7 @@ DEBUG_TRY()
     fi
     "$@" && return 0
     LOGW "Deferred (does not fit this donor): $1 ${3:-} ${4:-}"
-    echo "${MODPATH#$SRC_DIR/}: $1 ${2:-} ${3:-} ${4:-}" >> "$WORK_DIR/.deferred_patches"
+    echo "${MODPATH#"$SRC_DIR"/}: $1 ${2:-} ${3:-} ${4:-}" >> "$WORK_DIR/.deferred_patches"
     return 0
 }
 
