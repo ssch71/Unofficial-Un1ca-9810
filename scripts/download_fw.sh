@@ -151,11 +151,42 @@ for i in "${FIRMWARES[@]}"; do
     LOG "- Downloading firmware..."
     [ -f "$ODIN_DIR/${MODEL}_${CSC}/.downloaded" ] && rm -rf "$ODIN_DIR/${MODEL}_${CSC}"
     mkdir -p "$ODIN_DIR/${MODEL}_${CSC}"
-    # Anan's samloader stores its logs in the current working directory, let's move into OUT_DIR just for this time
-    (
-    cd "$OUT_DIR" || exit 1
-    samloader -m "$MODEL" -r "$CSC" -i "$IMEI" -s "$SERIAL_NO" download -O "$ODIN_DIR/${MODEL}_${CSC}" 1> /dev/null || exit 1
-    )
+    # Retry transient Samsung FUS/API failures.
+    SAMLOADER_LOG="$OUT_DIR/samloader_${MODEL}_${CSC}.log"
+    DOWNLOAD_OK=false
+
+    for TRY in 1 2 3; do
+        LOG "- samloader download attempt $TRY/3"
+        rm -rf "$ODIN_DIR/${MODEL}_${CSC}"
+        mkdir -p "$ODIN_DIR/${MODEL}_${CSC}"
+
+        if (
+            cd "$OUT_DIR" &&
+            samloader -m "$MODEL" -r "$CSC" -i "$IMEI" -s "$SERIAL_NO" download \
+                -O "$ODIN_DIR/${MODEL}_${CSC}" > /dev/null 2>"$SAMLOADER_LOG"
+        ); then
+            ZIP_FILE="$(find "$ODIN_DIR/${MODEL}_${CSC}" -type f -name '*.zip' -print -quit)"
+            if [ -n "$ZIP_FILE" ] && [ -s "$ZIP_FILE" ]; then
+                DOWNLOAD_OK=true
+                break
+            fi
+            LOGW "samloader succeeded but no valid ZIP was produced"
+        fi
+
+        LOGW "samloader attempt $TRY failed"
+        tail -n 40 "$SAMLOADER_LOG" || true
+
+        if [ "$TRY" -lt 3 ]; then
+            WAIT=$((TRY * 15))
+            LOG "Retrying in $WAIT seconds..."
+            sleep "$WAIT"
+        fi
+    done
+
+    if [ "$DOWNLOAD_OK" != true ]; then
+        LOGE "Firmware download failed after 3 attempts. Log: $SAMLOADER_LOG"
+        exit 1
+    fi
 
     ZIP_FILE="$(find "$ODIN_DIR/${MODEL}_${CSC}" -name "*.zip" | sort -r | head -n 1)"
     if [ ! "$ZIP_FILE" ] || [ ! -f "$ZIP_FILE" ]; then

@@ -102,7 +102,9 @@ GET_LATEST_FIRMWARE()
     _CHECK_NON_EMPTY_PARAM "MODEL" "$1" || return 1
     _CHECK_NON_EMPTY_PARAM "CSC" "$2" || return 1
 
-    curl -s --retry 3 -m 3 -A "samsung $1 SyncML DM Client" \
+    curl -fsS --connect-timeout 15 --max-time 60 \
+        --retry 5 --retry-all-errors --retry-delay 5 --retry-max-time 180 \
+        -A "samsung $1 SyncML DM Client" \
         "https://fota-cloud-dn.ospserver.net/firmware/$2/$1/version.xml" \
         | perl -nE 'say $1 if /<latest[^>]*>(.*?)<\/latest>/'
 }

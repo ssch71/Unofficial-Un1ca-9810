@@ -17,7 +17,7 @@ case "$TARGET_SIM_VARIANT" in
         ;;
 esac
 TARGET_PLATFORM="exynos9810"
-TARGET_FIRMWARE="SM-G960F/PHN/352410095670563"
+TARGET_FIRMWARE="SM-G960F/PHN/353325100449549"
 # Temporarily disabled: Samsung's FUS backend currently refuses this
 # firmware regardless of IMEI/TAC validity; re-enable once obtainable.
 TARGET_EXTRA_FIRMWARES=()
