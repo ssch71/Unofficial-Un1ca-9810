@@ -96,7 +96,10 @@ VERIFY_ODIN_PACKAGES()
             exit 1
         fi
 
+        VERIFY_START=$SECONDS
+        LOG "- Calculating MD5: $FILE_NAME ($(du -h "$f" | cut -f1))"
         CALCULATED_HASH="$(head -c-$LENGTH "$f" | md5sum | cut -d " " -f 1 -s)"
+        LOG "- MD5 completed in $((SECONDS - VERIFY_START)) seconds"
 
         if [[ "$STORED_HASH" != "$CALCULATED_HASH" ]]; then
             LOG "\033[0;31m! File is damaged\033[0m"
