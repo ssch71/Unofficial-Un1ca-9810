@@ -194,7 +194,7 @@ if $APKTOOL; then
     APKTOOL_CMDS=(
         "git reset --hard"
         "git apply \"$SRC_DIR/external/patches/apktool/0001-feat-support-aapt-optimization.patch\""
-        "sed -i \"/libs.plugins.vanniktech.maven.publish/d\" \"build.gradle.kts\""
+        "sed -i -e \"/libs.plugins.vanniktech.maven.publish/d\" -e \"/gradle\/scripts\/publishing.gradle/d\" \"build.gradle.kts\""
         "./gradlew build shadowJar"
         "cp -a \"scripts/linux/apktool\" \"$TOOLS_DIR/bin\""
         "cp -a \"brut.apktool/apktool-cli/build/libs/apktool-cli.jar\" \"$TOOLS_DIR/bin/apktool.jar\""
