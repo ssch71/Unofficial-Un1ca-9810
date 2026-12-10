@@ -238,12 +238,29 @@ STORE_KERNEL_IMAGE_METADATA()
 
     if [[ "$f" == *"boot.img" ]] || [[ "$f" == "recovery.img" ]]; then
         local INFO
-        INFO="$(unpack_bootimg --boot_img "$FW_DIR/${MODEL}_${CSC}/kernel/$f" --out "$TMP_DIR" 2>&1)"
+        local IMG="$FW_DIR/${MODEL}_${CSC}/kernel/$f"
+        local LEGACY_IMG=""
+        local HDR_VER
+
+        # Samsung legacy (pre-v1) boot images store dt_size at header offset 40,
+        # where AOSP expects header_version. Zero it out in a copy so unpack_bootimg
+        # parses the image as v0 instead of v3+.
+        HDR_VER="$(od -An -tu4 -j40 -N4 "$IMG" | tr -d " ")"
+        if [ "$HDR_VER" -gt 4 ]; then
+            echo "dt_size=$HDR_VER" >> "$FW_DIR/${MODEL}_${CSC}/${f}_metadata.txt"
+            LEGACY_IMG="$(mktemp)"
+            cp -a "$IMG" "$LEGACY_IMG"
+            printf '\0\0\0\0' | dd of="$LEGACY_IMG" bs=1 seek=40 conv=notrunc status=none
+            IMG="$LEGACY_IMG"
+        fi
+
+        INFO="$(unpack_bootimg --boot_img "$IMG" --out "$TMP_DIR" 2>&1)"
         # shellcheck disable=SC2181
         if [ $? -ne 0 ]; then
-            EVAL "unpack_bootimg --boot_img \"$FW_DIR/${MODEL}_${CSC}/kernel/$f\" --out \"$TMP_DIR\""
+            EVAL "unpack_bootimg --boot_img \"$IMG\" --out \"$TMP_DIR\""
             exit 1
         fi
+        [ -n "$LEGACY_IMG" ] && rm -f "$LEGACY_IMG"
         rm -rf "${TMP_DIR:?}/"*
 
         while IFS= read -r l; do
