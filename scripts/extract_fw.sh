@@ -154,6 +154,41 @@ EXTRACT_OS_PARTITIONS()
     LOG_STEP_OUT
 }
 
+EXTRACT_CSC_PARTITIONS()
+{
+    local CSC_TAR
+    local PARTITION
+
+    CSC_TAR="$(find "$ODIN_DIR/${MODEL}_${CSC}" -name "CSC_*.md5" | sort -r | head -n 1)"
+    [ -f "$CSC_TAR" ] || return 0
+
+    LOG_STEP_IN "- Extracting CSC partitions"
+
+    for PARTITION in optics prism; do
+        EXTRACT_FILE_FROM_TAR "$CSC_TAR" "$PARTITION.img" || exit 1
+        [ -f "$FW_DIR/${MODEL}_${CSC}/$PARTITION.img" ] || continue
+        UNSPARSE_IMAGE "$FW_DIR/${MODEL}_${CSC}/$PARTITION.img" || exit 1
+
+        LOG "- Unpacking $PARTITION.img..."
+
+        rm -rf "$FW_DIR/${MODEL}_${CSC}/$PARTITION"
+        mkdir -p "$FW_DIR/${MODEL}_${CSC}/$PARTITION"
+        sudo umount "$TMP_DIR" &> /dev/null
+        if [[ "$(GET_IMAGE_FILE_SYSTEM "$FW_DIR/${MODEL}_${CSC}/$PARTITION.img")" == "erofs" ]]; then
+            EVAL "sudo env \"PATH=$PATH\" fuse.erofs \"$FW_DIR/${MODEL}_${CSC}/$PARTITION.img\" \"$TMP_DIR\"" || exit 1
+        else
+            EVAL "sudo mount -o ro \"$FW_DIR/${MODEL}_${CSC}/$PARTITION.img\" \"$TMP_DIR\"" || exit 1
+        fi
+        EVAL "sudo cp -a -T \"$TMP_DIR\" \"$FW_DIR/${MODEL}_${CSC}/$PARTITION\"" || exit 1
+        sudo chown -hR "$(whoami):$(whoami)" "$FW_DIR/${MODEL}_${CSC}/$PARTITION"
+        [ -d "$FW_DIR/${MODEL}_${CSC}/$PARTITION/lost+found" ] && rm -rf "$FW_DIR/${MODEL}_${CSC}/$PARTITION/lost+found"
+        EVAL "sudo umount \"$TMP_DIR\"" || exit 1
+        rm -f "$FW_DIR/${MODEL}_${CSC}/$PARTITION.img"
+    done
+
+    LOG_STEP_OUT
+}
+
 GET_IMAGE_FILE_SYSTEM()
 {
     # https://android.googlesource.com/platform/external/e2fsprogs/+/refs/tags/android-15.0.0_r1/lib/ext2fs/ext2_fs.h#83
@@ -422,6 +457,7 @@ for i in "${FIRMWARES[@]}"; do
 
     EXTRACT_KERNEL_BINARIES
     EXTRACT_OS_PARTITIONS
+    EXTRACT_CSC_PARTITIONS
     EXTRACT_AVB_BINARIES
 
     echo -n "$DOWNLOADED_FIRMWARE" > "$FW_DIR/${MODEL}_${CSC}/.extracted"

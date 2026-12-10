@@ -4,14 +4,20 @@
 # system/vendor/product/odm from the donor, so One UI 9 booted with empty /optics and /prism:
 # ro.csc.sales_code unset and no carrier mobile data/IMS configuration. Put the S926B OXM
 # multi-CSC into the /optics and /prism folders of the system-as-root image.
+# The blobs stay local (.gitignore); CI falls back to the optics/prism images
+# extract_fw.sh unpacks from the source firmware's CSC tar.
 BLOBS="$SRC_DIR/platform/exynos9810/blobs"
+if [ ! -f "$BLOBS/prism/etc/sales_code_list.dat" ]; then
+    BLOBS="$FW_DIR/$(cut -d "/" -f 1 -s <<< "$SOURCE_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$SOURCE_FIRMWARE")"
+    LOG "- Local CSC blobs not found, using ${BLOBS//$SRC_DIR\//}"
+fi
 
-[ -f "$BLOBS/prism/etc/sales_code_list.dat" ] || { LOGE "CSC blobs missing: platform/exynos9810/blobs/prism"; exit 1; }
-[ -d "$BLOBS/optics/configs/carriers/single/EUX/conf" ] || { LOGE "CSC blobs missing: platform/exynos9810/blobs/optics"; exit 1; }
+[ -f "$BLOBS/prism/etc/sales_code_list.dat" ] || { LOGE "CSC blobs missing: ${BLOBS//$SRC_DIR\//}/prism"; exit 1; }
+[ -d "$BLOBS/optics/configs/carriers/single/EUX/conf" ] || { LOGE "CSC blobs missing: ${BLOBS//$SRC_DIR\//}/optics"; exit 1; }
 
 CSC_TMP="$(mktemp -d)"
 for d in optics prism; do
-    LOG_STEP_IN "- Adding /$d ($(cat "$BLOBS/prism/etc/CSCVersion.txt"))"
+    LOG_STEP_IN "- Adding /$d ($(cat "$BLOBS/prism/etc/CSCVersion.txt" 2> /dev/null))"
     mkdir -p "$WORK_DIR/system/$d"
     EVAL "cp -a \"$BLOBS/$d/.\" \"$WORK_DIR/system/$d/\"" || exit 1
 
