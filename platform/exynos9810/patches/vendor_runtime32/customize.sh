@@ -4,6 +4,20 @@
 SRC="$SRC_DIR/platform/exynos9810/blobs/runtime32-src"
 
 LOG_STEP_IN "- Staging private 32-bit vendor runtime"
+# The Mali driver provides OpenCL; vendor/lib{,64}/libOpenCL.so* are symlinks to egl/libGLES_mali.so.
+# Recreate them if they are missing or were checked out as plain text files (core.symlinks=false),
+# otherwise the dependency walk sees neither a symlink nor an ELF and reports libOpenCL.so missing.
+for l in lib lib64; do
+    for n in libGLES_mali.so libOpenCL.so libOpenCL.so.1 libOpenCL.so.1.1; do
+        f="$WORK_DIR/vendor/$l/$n"
+        [ -L "$f" ] && continue
+        [ -f "$f" ] && [[ "$(head -c 4 "$f" | od -An -tx1 | tr -d ' \n')" == "7f454c46" ]] && continue
+        LOGW "Recreating symlink vendor/$l/$n"
+        rm -f "$f"
+        ln -s "/vendor/$l/egl/libGLES_mali.so" "$f"
+    done
+done
+unset f l n
 ADDED="$(python3 "$SRC_DIR/platform/exynos9810/tools/stage_runtime32.py" "$WORK_DIR/vendor" \
     "$SRC/linker" "$SRC/lib" --omx-compat "$SRC/vndk33/libui.so" "$SRC/omx/libnativewindow.so")" \
     || ABORT "32-bit runtime staging failed"
