@@ -104,7 +104,7 @@ app/AssistantShell
 
 # Google Chrome
 PRODUCT_DEBLOAT+="
-app/Chrome
+app/Chrome64
 "
 
 # Google Duo
