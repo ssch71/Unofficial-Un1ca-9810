@@ -637,7 +637,6 @@ vendor/etc/vintf/manifest/mppserver.xml 0 0 644 capabilities=0x0
 vendor/etc/vintf/manifest/power-samsung.xml 0 0 644 capabilities=0x0
 vendor/etc/vintf/manifest/sec.android.hardware.nfc@1.2-service.xml 0 0 644 capabilities=0x0
 vendor/etc/vintf/manifest/sec_c2_manifest_default_1_0.xml 0 0 644 capabilities=0x0
-vendor/etc/vintf/manifest/unica.soundtrigger.xml 0 0 644 capabilities=0x0
 vendor/etc/vintf/manifest/vendor.samsung.hardware.authfw@1.0-manifest.xml 0 0 644 capabilities=0x0
 vendor/etc/vintf/manifest/vendor.samsung.hardware.biometrics.fingerprint@3.0-service.xml 0 0 644 capabilities=0x0
 vendor/etc/vintf/manifest/vendor.samsung.hardware.hqm@1.0-manifest.xml 0 0 644 capabilities=0x0

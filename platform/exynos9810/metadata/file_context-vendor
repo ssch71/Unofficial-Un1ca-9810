@@ -637,7 +637,6 @@
 /vendor/etc/vintf/manifest/power-samsung\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/sec\.android\.hardware\.nfc@1\.2-service\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/sec_c2_manifest_default_1_0\.xml u:object_r:vendor_configs_file:s0
-/vendor/etc/vintf/manifest/unica\.soundtrigger\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.samsung\.hardware\.authfw@1\.0-manifest\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.samsung\.hardware\.biometrics\.fingerprint@3\.0-service\.xml u:object_r:vendor_configs_file:s0
 /vendor/etc/vintf/manifest/vendor\.samsung\.hardware\.hqm@1\.0-manifest\.xml u:object_r:vendor_configs_file:s0
