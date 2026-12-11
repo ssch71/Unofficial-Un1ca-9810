@@ -9,7 +9,7 @@ FORCE=false
 RESUME=false
 BUILD_ROM=false
 BUILD_TARGET_FILES=true
-BUILD_FLASHABLE_ZIP=false
+BUILD_FLASHABLE_ZIP=ture
 
 START_TIME="$(date +%s)"
 
