@@ -5,9 +5,9 @@
 # [
 source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
 
-FORCE=false
-RESUME=false
-BUILD_ROM=false
+FORCE=ture
+RESUME=ture
+BUILD_ROM=ture
 BUILD_TARGET_FILES=true
 BUILD_FLASHABLE_ZIP=ture
 
