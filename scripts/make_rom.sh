@@ -5,11 +5,11 @@
 # [
 source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
 
-FORCE=ture
-RESUME=ture
-BUILD_ROM=ture
+FORCE=false
+RESUME=false
+BUILD_ROM=false
 BUILD_TARGET_FILES=true
-BUILD_FLASHABLE_ZIP=ture
+BUILD_FLASHABLE_ZIP=true
 
 START_TIME="$(date +%s)"
 
