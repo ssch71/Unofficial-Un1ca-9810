@@ -18,23 +18,41 @@ sig = ".method public final applyForcedPropertiesForDefaultDisplay()V"
 a = s.index(sig)
 e = s.index(".end method", a)
 body = s[a:e]
-if MARK in body:
+if MARK in body and "# UN1CA Exynos9810: keep the forced size" in body:
     sys.exit(0)
 
-ydpi = re.search(r"\n    iget v\d+, v\d+, Lcom/android/server/wm/DisplayContent;->mInitialPhysicalYDpi:F\n", body)
-if not ydpi:
-    sys.exit("applyForcedPropertiesForDefaultDisplay: mInitialPhysicalYDpi anchor not found")
-br = re.compile(r"\n    if-lez (v\d+), (:cond_\w+)\n").search(body, ydpi.end())
-if not br:
-    sys.exit("applyForcedPropertiesForDefaultDisplay: forced density branch not found")
-reg, label = br.group(1), br.group(2)
-# the branch target must load the initial density into the same register
-target = re.search(rf"\n    {re.escape(label)}\n    iget {reg}, v\d+, Lcom/android/server/wm/DisplayContent;->mInitialDisplayDensity:I\n", body)
-if not target:
-    sys.exit(f"applyForcedPropertiesForDefaultDisplay: {label} does not load mInitialDisplayDensity into {reg}")
-if "dpi baseScreenRatio: 0.75" not in body:
-    sys.exit("applyForcedPropertiesForDefaultDisplay: not the 0.75 screen ratio code")
+if MARK not in body:
+    ydpi = re.search(r"\n    iget v\d+, v\d+, Lcom/android/server/wm/DisplayContent;->mInitialPhysicalYDpi:F\n", body)
+    if not ydpi:
+        sys.exit("applyForcedPropertiesForDefaultDisplay: mInitialPhysicalYDpi anchor not found")
+    br = re.compile(r"\n    if-lez (v\d+), (:cond_\w+)\n").search(body, ydpi.end())
+    if not br:
+        sys.exit("applyForcedPropertiesForDefaultDisplay: forced density branch not found")
+    reg, label = br.group(1), br.group(2)
+    # the branch target must load the initial density into the same register
+    target = re.search(rf"\n    {re.escape(label)}\n    iget {reg}, v\d+, Lcom/android/server/wm/DisplayContent;->mInitialDisplayDensity:I\n", body)
+    if not target:
+        sys.exit(f"applyForcedPropertiesForDefaultDisplay: {label} does not load mInitialDisplayDensity into {reg}")
+    if "dpi baseScreenRatio: 0.75" not in body:
+        sys.exit("applyForcedPropertiesForDefaultDisplay: not the 0.75 screen ratio code")
 
-body = body[:br.start()] + f"\n    {MARK}\n    goto {label}\n" + body[br.end():]
+    body = body[:br.start()] + f"\n    {MARK}\n    goto {label}\n" + body[br.end():]
+    print(f"patched: {reg} branch -> goto {label}")
+
+# Keep the user's resolution: with no HWC display modes isLoadedUserPreferredResolution() is never
+# true, so FW_MULTI_RESOLUTION_POLICY cleared display_size_forced on every boot and the
+# DYN_RESOLUTION_CONTROL default (FHD) replaced whatever the user picked. On this panel the
+# resolution *is* the forced size, so never clear it here.
+KEEP = "# UN1CA Exynos9810: keep the forced size"
+if KEEP not in body:
+    m = re.search(
+        r"(\n    invoke-virtual \{(v\d+)\}, Landroid/hardware/display/DisplayManagerInternal;->isLoadedUserPreferredResolution\(\)Z\n"
+        r"\n?    move-result \2\n\n?)    if-nez \2, (:cond_\w+)\n", body)
+    if not m:
+        sys.exit("applyForcedPropertiesForDefaultDisplay: isLoadedUserPreferredResolution branch not found")
+    if "->clearForcedSize(" not in body[m.end():m.end() + 400]:
+        sys.exit("applyForcedPropertiesForDefaultDisplay: clearForcedSize does not follow the branch")
+    body = body[:m.start()] + m.group(1) + f"    {KEEP}\n    goto {m.group(3)}\n" + body[m.end():]
+    print(f"patched: isLoadedUserPreferredResolution -> goto {m.group(3)}")
+
 open(path, "w").write(s[:a] + body + s[e:])
-print(f"patched: {reg} branch -> goto {label}")
