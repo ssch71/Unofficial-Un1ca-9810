@@ -1,4 +1,0 @@
-id=vendor_runtime32_apps
-name=Exynos9810 32-bit app runtime
-author=ssch71
-description=Restores 32-bit (armeabi-v7a) app support on the 64-bit-only One UI 9 donor using the matching S23 (SM-S911N, CP2A.260605.016) system runtime.
