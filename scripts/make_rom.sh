@@ -148,7 +148,7 @@ if $BUILD_ROM; then
     if ! $RESUME; then
         LOG_STEP_IN true "Creating work dir"
         "$SRC_DIR/scripts/internal/create_work_dir.sh" || exit 1
-        rm -rf "$WORK_DIR/.applied" "$OUT_DIR/mismatch"
+        rm -rf "$WORK_DIR/.applied"
         LOG_STEP_OUT
     fi
 
@@ -177,12 +177,6 @@ if $BUILD_ROM; then
         LOG_STEP_IN true "Applying platform final patches"
         "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/platform/$TARGET_PLATFORM/final_patches" || exit 1
         LOG_STEP_OUT
-    fi
-
-    # Collect mode: a partially patched ROM is not worth building, stop once everything has been listed
-    if ${UNICA_COLLECT:-false} && [ -s "$OUT_DIR/mismatch/failures.txt" ]; then
-        LOGE "$(wc -l < "$OUT_DIR/mismatch/failures.txt") steps do not fit this donor, see out/mismatch"
-        exit 1
     fi
 
     BUILD_APKS

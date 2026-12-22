@@ -3,8 +3,8 @@
 
 # UN1CA configuration file for Exynos devices (essi)
 
-# Galaxy A25 5G (a25x), One UI 9 / Android 17
-SOURCE_FIRMWARE="SM-A256N/KOC/35216841"
+# Galaxy S24 FE (r12s), One UI 9 / Android 17 (S721BXXSGEZK1)
+SOURCE_FIRMWARE="SM-S721B/EUX/35127309"
 # Galaxy S24+ (WQHD, same build month): Android 17 dynamic-resolution SurfaceFlinger/bootanimation
 SOURCE_EXTRA_FIRMWARES=("SM-S926B/EUX/35562236")
 SOURCE_PLATFORM_SDK_VERSION=37

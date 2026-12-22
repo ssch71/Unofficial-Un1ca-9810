@@ -6,9 +6,6 @@ set -e
 
 #[
 source "$SRC_DIR/scripts/utils/module_utils.sh" || exit 1
-if ${UNICA_COLLECT:-false}; then
-    source "$SRC_DIR/scripts/utils/collect_utils.sh" || exit 1
-fi
 
 APPLY_MODULE()
 {
@@ -159,11 +156,7 @@ elif [ ! -d "$1" ]; then
 fi
 
 while IFS= read -r f; do
-    if ${UNICA_COLLECT:-false}; then
-        COLLECT_MODULE "$f"
-    else
-        APPLY_MODULE "$f"
-    fi
+    APPLY_MODULE "$f"
 done < <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
 
 exit 0
