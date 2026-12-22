@@ -13,7 +13,7 @@ if [ ! -f "$BLOBS/prism/etc/sales_code_list.dat" ]; then
 fi
 
 [ -f "$BLOBS/prism/etc/sales_code_list.dat" ] || { LOGE "CSC blobs missing: ${BLOBS//$SRC_DIR\//}/prism"; exit 1; }
-[ -d "$BLOBS/optics/configs/carriers/single/EUX/conf" ] || { LOGE "CSC blobs missing: ${BLOBS//$SRC_DIR\//}/optics"; exit 1; }
+[ -n "$(find "$BLOBS/optics/configs/carriers" -type d -name conf -print -quit 2> /dev/null)" ] || { LOGE "CSC blobs missing: ${BLOBS//$SRC_DIR\//}/optics"; exit 1; }
 
 CSC_TMP="$(mktemp -d)"
 for d in optics prism; do
