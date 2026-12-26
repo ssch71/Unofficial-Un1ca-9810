@@ -355,9 +355,9 @@ SMALI_PATCH()
 
         AFTER="$(sha1sum "$FILE_PATH/$SMALI")"
         if [[ "$BEFORE" == "$AFTER" ]]; then
-            if ${UNICA_RESUME:-false}; then
-                # the method body is unchanged because it already returns the value (resumed build)
-                LOG "  (already applied, resumed build)"
+            # The method was rewritten with an identical body: the donor already returns this value.
+            if grep "^\.method" "$FILE_PATH/$SMALI" | grep -q -F -- "$METHOD"; then
+                LOG "  (it already returns this value)"
                 return 0
             fi
             LOGE "Failed to replace return value of method \"$METHOD\" in /$PARTITION/$FILE/$SMALI to \"$VALUE\""

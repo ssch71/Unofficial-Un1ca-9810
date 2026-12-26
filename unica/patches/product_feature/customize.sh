@@ -69,11 +69,14 @@ if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVE
         "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
     # One UI 9: HdmVendorController no longer has a constructor or an API level check;
     # the only HDM one left is in HdmSakManager.isSupported() above.
-    DEBUG_TRY SMALI_PATCH "system" "system/framework/services.jar" \
-        "smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali" "replace" \
-        "updateServiceHolder(Z)V" \
-        "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
-        "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+    # Donors without DualDAR (e.g. Galaxy A25 5G) do not have this class.
+    if SMALI_PATH "system" "system/framework/services.jar" "smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali" > /dev/null; then
+        DEBUG_TRY SMALI_PATCH "system" "system/framework/services.jar" \
+            "smali/com/android/server/knox/dar/ddar/ta/TAProxy.smali" "replace" \
+            "updateServiceHolder(Z)V" \
+            "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" \
+            "$TARGET_PRODUCT_SHIPPING_API_LEVEL"
+    fi
     DEBUG_TRY SMALI_PATCH "system" "system/framework/services.jar" \
         "smali/com/android/server/SystemServer.smali" "replace" \
         "startOtherServices(Lcom/android/server/utils/TimingsTraceAndSlog;)V" \
@@ -473,6 +476,10 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
             # TODO handle this condition
             LOG_MISSING_PATCHES "SOURCE_FINGERPRINT_CONFIG_SENSOR" "TARGET_FINGERPRINT_CONFIG_SENSOR"
         fi
+    elif [[ "$TARGET_FINGERPRINT_CONFIG_SENSOR" == *"rear"* ]]; then
+        # Side sensor donor (e.g. Galaxy A25 5G): same as above, only the config strings change.
+        SOURCE_FINGERPRINT_CONFIG_SENSOR="$TARGET_FINGERPRINT_CONFIG_SENSOR"
+        SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_BIOAUTH_CONFIG_FINGERPRINT_FEATURES" "rear,swipe_enroll"
     fi
 
     if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR" ]]; then
@@ -657,11 +664,20 @@ if [[ "$SOURCE_LCD_CONFIG_HFR_MODE" != "$TARGET_LCD_CONFIG_HFR_MODE" ]]; then
         "loadRefreshRateMode(Landroid/database/sqlite/SQLiteStatement;Ljava/lang/String;)V" \
         "$SOURCE_LCD_CONFIG_HFR_MODE" \
         "$TARGET_LCD_CONFIG_HFR_MODE"
-    DEBUG_TRY SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
-        "smali/com/android/systemui/BasicRune.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_LCD_CONFIG_HFR_MODE" \
-        "$TARGET_LCD_CONFIG_HFR_MODE"
+    # HFR_MODE is always parsed as an integer. Donors without it here can still have the same string for
+    # something else: on the Galaxy A25 5G "1" belongs to the SD card check (ro.storage.support.sdcard).
+    DECODE_APK "system_ext" "priv-app/SystemUI/SystemUI.apk"
+    if grep -A 2 -E "const-string(/jumbo)? [vp][0-9]+, \"$SOURCE_LCD_CONFIG_HFR_MODE\"$" \
+            "$(SMALI_PATH "system_ext" "priv-app/SystemUI/SystemUI.apk" "smali/com/android/systemui/BasicRune.smali")" | \
+            grep -q "Ljava/lang/Integer;->parseInt"; then
+        DEBUG_TRY SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+            "smali/com/android/systemui/BasicRune.smali" "replace" \
+            "<clinit>()V" \
+            "$SOURCE_LCD_CONFIG_HFR_MODE" \
+            "$TARGET_LCD_CONFIG_HFR_MODE"
+    else
+        LOG "- BasicRune does not use HFR_MODE in this donor, nothing to do"
+    fi
     DEBUG_TRY SMALI_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
         "smali/com/android/systemui/LsRune.smali" "replace" \
         "<clinit>()V" \

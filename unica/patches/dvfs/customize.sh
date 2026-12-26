@@ -24,17 +24,19 @@ if [[ "$SOURCE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME" != "$TARGET_DVFSAPP_CONFIG_D
     fi
 
     # com/sec/android/sdhms/performance/PerformanceFeature
-    SMALI_PATCH "system" "system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
-        "smali/r1/c.smali" "replace" \
-        "<clinit>()V" \
-        "$SOURCE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME" \
-        "$TARGET_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME"
     # com/sec/android/sdhms/performance/settings/PerformanceProperties
-    SMALI_PATCH "system" "system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
-        "smali/z1/e.smali" "replace" \
-        "<init>(Landroid/content/Context;)V" \
-        "$SOURCE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME" \
-        "$TARGET_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME"
+    # Obfuscated, the class names change with every SDHMS build: find them by the policy name.
+    SDHMS_DVFS_SMALI="$(cd "$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" || exit 1; \
+        grep -rlF "\"$SOURCE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME\"" smali*; true)"
+    [ -n "$SDHMS_DVFS_SMALI" ] || _LOG "\"$SOURCE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME\" not found in SDHMS app"
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        SMALI_PATCH "system" "system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
+            "$f" "replaceall" \
+            "$SOURCE_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME" \
+            "$TARGET_DVFSAPP_CONFIG_DVFS_POLICY_FILENAME"
+    done <<< "$SDHMS_DVFS_SMALI"
+    unset SDHMS_DVFS_SMALI
 fi
 
 # SEC_PRODUCT_FEATURE_DVFSAPP_CONFIG_SSRM_POLICY_FILENAME
