@@ -5,6 +5,9 @@ Subject: [PATCH] Enable dynamic resolution control
 Android 17 (One UI 9): Galaxy S24 FE S721BXXSGEZK1 -> Galaxy S24+ S926BXXSJEZK1 (WQHD)
 versions of the resolution classes (class list from the OneROM/UN1CA patch); compiler
 helpers the S24+ code needs are added as $$Res9810* so they never clash.
+
+Galaxy A25 5G donor (A256NKSSCFZL1): resource IDs moved to the A25 values. EasyModePreferenceController
+only drops the call to the removed isGameModeEnabled()V stub (the donor never blocked Easy mode there).
 ---
 diff --git a/smali/com/android/settings/DisplaySettings$3.smali b/smali/com/android/settings/DisplaySettings$3.smali
 index 1fbbbbc..4753743 100644
@@ -2227,15 +2230,6 @@ index c502884..df4add4 100644
  
      return v1
  .end method
-@@ -5607,7 +5615,7 @@
- 
-     const-string v0, ", isReleaseSignatureMatched : "
- 
--    invoke-static {p1, p0, v0, v5, v1}, Lcom/android/settings/bluetooth/BluetoothDetailsProfilesController$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)V
-+    invoke-static {p1, p0, v0, v5, v1}, Lcom/android/settings/Utils$$Res9810Outline1;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)V
- 
-     return v3
- 
 @@ -6270,51 +6278,91 @@
      :cond_3
      invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
@@ -3150,8 +3144,8 @@ index 3a08b15..2bd0a20 100644
 -    iput-object v12, v13, Lcom/samsung/android/settings/display/FontPreviewBubbleListAdapter;->mTypeface:Landroid/graphics/Typeface;
 +    iput-object v13, v14, Lcom/samsung/android/settings/display/FontPreviewBubbleListAdapter;->mTypeface:Landroid/graphics/Typeface;
  
--    const v13, 0x7f0b0729
-+    const v14, 0x7f0b0729
+-    const v13, 0x7f0b072a
++    const v14, 0x7f0b072a
  
 -    invoke-virtual {v1, v13}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 +    invoke-virtual {v1, v14}, Landroid/view/View;->findViewById(I)Landroid/view/View;
@@ -3236,8 +3230,8 @@ index 3a08b15..2bd0a20 100644
 +
      iget-object v2, v3, Lcom/samsung/android/settings/display/SecFontTrialSettings;->mBubbleListViewAdapter:Lcom/samsung/android/settings/display/FontPreviewBubbleListAdapter;
  
--    const v8, 0x7f151398
-+    const v7, 0x7f151398
+-    const v8, 0x7f151399
++    const v7, 0x7f151399
  
 -    invoke-virtual {v5, v8}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
 +    invoke-virtual {v5, v7}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
@@ -3250,8 +3244,8 @@ index 3a08b15..2bd0a20 100644
  
      iget-object v2, v3, Lcom/samsung/android/settings/display/SecFontTrialSettings;->mBubbleListViewAdapter:Lcom/samsung/android/settings/display/FontPreviewBubbleListAdapter;
  
--    const v8, 0x7f151399
-+    const v7, 0x7f151399
+-    const v8, 0x7f15139a
++    const v7, 0x7f15139a
  
 -    invoke-virtual {v5, v8}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
 +    invoke-virtual {v5, v7}, Landroid/content/res/Resources;->getString(I)Ljava/lang/String;
@@ -3275,7 +3269,7 @@ index 3a08b15..2bd0a20 100644
 -    iget-object v8, v3, Lcom/samsung/android/settings/display/SecFontTrialSettings;->mBubbleListViewAdapter:Lcom/samsung/android/settings/display/FontPreviewBubbleListAdapter;
 +    iget-object v7, v3, Lcom/samsung/android/settings/display/SecFontTrialSettings;->mBubbleListViewAdapter:Lcom/samsung/android/settings/display/FontPreviewBubbleListAdapter;
  
-     const v9, 0x7f15139a
+     const v9, 0x7f15139b
  
 @@ -584,7 +588,7 @@
  
@@ -3285,7 +3279,7 @@ index 3a08b15..2bd0a20 100644
 +    invoke-virtual {v7, v2, v6}, Lcom/samsung/android/settings/display/FontPreviewBubbleListAdapter;->addItem(Ljava/lang/String;Z)V
  
      :cond_c
-     const v2, 0x7f0b0728
+     const v2, 0x7f0b0729
 @@ -595,19 +599,19 @@
  
      check-cast v2, Landroid/widget/TextView;
@@ -3293,8 +3287,8 @@ index 3a08b15..2bd0a20 100644
 -    invoke-virtual {v2, v12}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 +    invoke-virtual {v2, v13}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
  
--    const v8, 0x7f0b072a
-+    const v7, 0x7f0b072a
+-    const v8, 0x7f0b072b
++    const v7, 0x7f0b072b
  
 -    invoke-virtual {v1, v8}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 +    invoke-virtual {v1, v7}, Landroid/view/View;->findViewById(I)Landroid/view/View;
@@ -3390,7 +3384,7 @@ index 3a08b15..2bd0a20 100644
  
 @@ -741,7 +747,7 @@
  
-     const v4, 0x7f0b11b6
+     const v4, 0x7f0b11b8
  
 -    const v8, 0x7f0b0018
 +    const v7, 0x7f0b0018
@@ -3401,8 +3395,8 @@ index 3a08b15..2bd0a20 100644
  
      move-result-object v2
  
--    const v12, 0x7f0b0714
-+    const v10, 0x7f0b0714
+-    const v12, 0x7f0b0715
++    const v10, 0x7f0b0715
  
 -    invoke-virtual {v2, v12}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
 +    invoke-virtual {v2, v10}, Landroid/app/Activity;->findViewById(I)Landroid/view/View;
@@ -3431,7 +3425,7 @@ index 3a08b15..2bd0a20 100644
 -    move-result-object v12
 +    move-result-object v10
  
-     const v13, 0x7f0e09a7
+     const v13, 0x7f0e09a8
  
 -    invoke-virtual {v12, v13, v2, v6}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;
 +    invoke-virtual {v10, v13, v2, v6}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;
@@ -3446,7 +3440,7 @@ index 3a08b15..2bd0a20 100644
  
      move-result v13
  
-     const v14, 0x7f0b10a5
+     const v14, 0x7f0b10a7
  
 -    invoke-virtual {v12, v14}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 +    invoke-virtual {v10, v14}, Landroid/view/View;->findViewById(I)Landroid/view/View;
@@ -3797,7 +3791,7 @@ index 3a08b15..2bd0a20 100644
 -    if-ne v2, v11, :cond_1d
 +    if-ne v2, v12, :cond_1d
  
-     const v2, 0x7f0e099d
+     const v2, 0x7f0e099e
  
 @@ -1104,7 +1124,7 @@
  
@@ -4012,7 +4006,7 @@ index 3a08b15..2bd0a20 100644
 -    if-ne v2, v13, :cond_21
 +    if-ne v2, v14, :cond_21
  
-     const v2, 0x7f0b10a4
+     const v2, 0x7f0b10a6
  
 @@ -1675,9 +1697,9 @@
  
@@ -4043,33 +4037,10 @@ index 3a08b15..2bd0a20 100644
  
  .method public final getHierarchicalParentFragment(Landroid/content/Context;)Ljava/lang/String;
 diff --git a/smali_classes3/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali b/smali_classes3/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali
-index 0aa2cf1..9a3c578 100644
+index 29cae26..c2ce543 100644
 --- a/smali_classes3/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali
 +++ b/smali_classes3/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali
-@@ -102,9 +102,9 @@
- .method public final updateEasyModeState(Z)V
-     .locals 4
- 
--    const/4 v0, 0x0
-+    const/4 v0, 0x1
- 
--    const/4 v1, 0x1
-+    const/4 v1, 0x0
- 
-     if-eqz p1, :cond_0
- 
-@@ -120,55 +120,88 @@
- 
-     iput-object v2, p1, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->mMsg:Ljava/lang/String;
- 
--    iput-boolean v1, p1, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->mIsChecked:Z
-+    iput-boolean v0, p1, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->mIsChecked:Z
- 
-     iget-object p1, p0, Lcom/samsung/android/settings/display/controller/EasyModePreferenceController;->mPreference:Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;
- 
--    invoke-virtual {p1, v0}, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->setEnabledAppearance(Z)V
-+    invoke-virtual {p1, v1}, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->setEnabledAppearance(Z)V
- 
+@@ -129,8 +129,6 @@
      goto :goto_0
  
      :cond_0
@@ -4077,93 +4048,7 @@ index 0aa2cf1..9a3c578 100644
 -
      iget-object p1, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
  
--    invoke-static {p1}, Lcom/android/settings/Utils;->isDesktopWindowing(Landroid/content/Context;)Z
-+    invoke-static {p1}, Lcom/android/settings/Utils;->isGameModeEnabled(Landroid/content/Context;)Z
- 
-     move-result p1
- 
--    iget-object v2, p0, Lcom/samsung/android/settings/display/controller/EasyModePreferenceController;->mPreference:Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;
-+    const v2, 0x7f1526ed
- 
-     if-eqz p1, :cond_1
- 
-+    iget-object p1, p0, Lcom/samsung/android/settings/display/controller/EasyModePreferenceController;->mPreference:Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;
-+
-+    iget-object v0, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
-+
-+    const v3, 0x7f1509f2
-+
-+    invoke-virtual {v0, v3}, Landroid/content/Context;->getString(I)Ljava/lang/String;
-+
-+    move-result-object v3
-+
-+    filled-new-array {v3}, [Ljava/lang/Object;
-+
-+    move-result-object v3
-+
-+    invoke-virtual {v0, v2, v3}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
-+
-+    move-result-object v0
-+
-+    iput-object v0, p1, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->mMsg:Ljava/lang/String;
-+
-+    iget-object p1, p0, Lcom/samsung/android/settings/display/controller/EasyModePreferenceController;->mPreference:Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;
-+
-+    invoke-virtual {p1, v1}, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->setEnabledAppearance(Z)V
-+
-+    goto :goto_0
-+
-+    :cond_1
-     iget-object p1, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
- 
--    const v1, 0x7f151511
-+    invoke-static {p1}, Lcom/android/settings/Utils;->isDesktopWindowing(Landroid/content/Context;)Z
- 
--    invoke-virtual {p1, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
-+    move-result p1
- 
--    move-result-object v1
-+    iget-object v3, p0, Lcom/samsung/android/settings/display/controller/EasyModePreferenceController;->mPreference:Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;
- 
--    filled-new-array {v1}, [Ljava/lang/Object;
-+    if-eqz p1, :cond_2
- 
--    move-result-object v1
-+    iget-object p1, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
-+
-+    const v0, 0x7f151511
-+
-+    invoke-virtual {p1, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
-+
-+    move-result-object v0
-+
-+    filled-new-array {v0}, [Ljava/lang/Object;
- 
--    const v3, 0x7f1526ed
-+    move-result-object v0
- 
--    invoke-virtual {p1, v3, v1}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
-+    invoke-virtual {p1, v2, v0}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
- 
-     move-result-object p1
- 
--    iput-object p1, v2, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->mMsg:Ljava/lang/String;
-+    iput-object p1, v3, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->mMsg:Ljava/lang/String;
- 
-     iget-object p1, p0, Lcom/samsung/android/settings/display/controller/EasyModePreferenceController;->mPreference:Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;
- 
--    invoke-virtual {p1, v0}, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->setEnabledAppearance(Z)V
-+    invoke-virtual {p1, v1}, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->setEnabledAppearance(Z)V
- 
-     goto :goto_0
- 
--    :cond_1
--    invoke-virtual {v2, v1}, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->setEnabledAppearance(Z)V
-+    :cond_2
-+    invoke-virtual {v3, v0}, Lcom/samsung/android/settings/display/DisplayDisabledAppearancePreference;->setEnabledAppearance(Z)V
- 
-     sget-object p1, Lcom/samsung/android/settings/display/SecDisplayUtils;->SIGNATURES:[Landroid/content/pm/Signature;
- 
+     invoke-static {p1}, Lcom/android/settings/Utils;->isDesktopWindowing(Landroid/content/Context;)Z
 diff --git a/smali_classes3/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali b/smali_classes3/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali
 index f4354ef..9b0661e 100644
 --- a/smali_classes3/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali

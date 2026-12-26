@@ -7,6 +7,7 @@ matching feature maps, but the S24 FE camera app has no QHD menu items. This add
 them next to the UHD items. Idempotent; takes the apktool decoded APK dir.
 """
 import os
+import re
 import sys
 
 ROOT = sys.argv[1]
@@ -17,11 +18,22 @@ BACK_30 = "BACK_CAMCORDER_RESOLUTION_QHD_30"
 FRONT_30 = "FRONT_CAMCORDER_RESOLUTION_QHD_30"
 NEW = [BACK_60, BACK_30, FRONT_30]
 FIRST_ORDINAL = 0x282  # COMMAND_ID_UNKNOWN is 0x281, the last donor entry
+
+
+def string_id(pattern):
+    """Resource IDs move between donors, so look the string up by name."""
+    with open(os.path.join(ROOT, "res/values/public.xml")) as f:
+        found = re.findall(r'<public type="string" name="(' + pattern + r')" id="(0x[0-9a-f]+)"', f.read())
+    if len(found) != 1:
+        sys.exit(f"string {pattern}: expected one match, found {found}")
+    return found[0][1]
+
+
 LABEL = {
-    BACK_60: ("0x7f13099c", "0x7f1308e9"),   # video_resolution_qhd_60fps, toast_..._qhd_60fps
-    BACK_30: ("0x7f13099b", "0x7f1308e8"),   # video_resolution_qhd_30fps, toast_..._qhd_30fps
-    FRONT_30: ("0x7f13099b", "0x7f1308e8"),
+    BACK_60: (string_id("video_resolution_qhd_60fps"), string_id("toast_[a-z_]*qhd_60fps")),
+    BACK_30: (string_id("video_resolution_qhd_30fps"), string_id("toast_[a-z_]*qhd_30fps")),
 }
+LABEL[FRONT_30] = LABEL[BACK_30]
 # BACK/FRONT_CAMCORDER_RESOLUTION setting index; must match the ve/e0 map below
 INDEX = {BACK_60: 0xb, BACK_30: 0xc, FRONT_30: 0xc}
 MARK = "    # UN1CA QHD video sizes\n"

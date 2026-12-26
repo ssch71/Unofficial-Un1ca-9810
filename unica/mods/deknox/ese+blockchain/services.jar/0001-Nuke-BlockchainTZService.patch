@@ -8,19 +8,18 @@ Subject: [PATCH] Nuke BlockchainTZService
  1 file changed, 28 insertions(+), 84 deletions(-)
 
 diff --git a/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali b/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali
-index 9e08918bd..c3f75b781 100644
+index 7a31b57..14e2910 100644
 --- a/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali
 +++ b/smali/com/android/server/SystemServer$$ExternalSyntheticLambda11.smali
-@@ -49,22 +49,16 @@
-     :goto_0
-     invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
+@@ -26,62 +26,6 @@
+ 
+     move-result-object v1
  
 -    const-string v2, "Blockchain Service"
-+    const-string/jumbo v2, "VideoTranscodingService"
- 
-     invoke-virtual {v1, v2}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
- 
-     :try_start_1
+-
+-    invoke-virtual {v1, v2}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
+-
+-    :try_start_0
 -    invoke-static {v0, v2}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
 -
 -    const-string/jumbo v2, "blockchain"
@@ -28,32 +27,30 @@ index 9e08918bd..c3f75b781 100644
 -    new-instance v3, Lcom/android/server/SystemServer$5;
 -
 -    const/4 v4, 0x5
-+    const-string/jumbo v2, "SemVideoTranscodingService"
- 
+-
 -    invoke-direct {v3, v4}, Lcom/android/server/SystemServer$5;-><init>(I)V
-+    const-class v3, Lcom/samsung/android/media/codec/VideoTranscodingService;
- 
+-
 -    invoke-static {v2, v3}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Landroid/os/IServiceCreator;)V
-+    invoke-static {v2, v3}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Ljava/lang/Class;)V
-     :try_end_1
-     .catchall {:try_start_1 .. :try_end_1} :catchall_1
- 
-@@ -73,61 +67,11 @@
-     :catchall_1
-     move-exception v2
- 
+-    :try_end_0
+-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+-
+-    goto :goto_0
+-
+-    :catchall_0
+-    move-exception v2
+-
 -    const-string v3, "Failure starting Blockchain TZ Service"
 -
 -    invoke-static {v0, v3, v2}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 -
--    :goto_1
+-    :goto_0
 -    invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
 -
 -    const-string/jumbo v2, "SemAuthnrService"
 -
 -    invoke-virtual {v1, v2}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
 -
--    :try_start_2
+-    :try_start_1
 -    new-instance v3, Lcom/android/server/SystemServer$5;
 -
 -    const/4 v4, 0x6
@@ -61,174 +58,19 @@ index 9e08918bd..c3f75b781 100644
 -    invoke-direct {v3, v4}, Lcom/android/server/SystemServer$5;-><init>(I)V
 -
 -    invoke-static {v2, v3}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Landroid/os/IServiceCreator;)V
--    :try_end_2
--    .catchall {:try_start_2 .. :try_end_2} :catchall_2
+-    :try_end_1
+-    .catchall {:try_start_1 .. :try_end_1} :catchall_1
 -
--    goto :goto_2
+-    goto :goto_1
 -
--    :catchall_2
+-    :catchall_1
 -    const-string v2, "Failed to add SemAuthnrService."
 -
 -    invoke-static {v0, v2}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;)I
 -
--    :goto_2
+-    :goto_1
 -    invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
 -
--    const-string/jumbo v2, "VideoTranscodingService"
--
--    invoke-virtual {v1, v2}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
--
--    :try_start_3
--    const-string/jumbo v2, "SemVideoTranscodingService"
--
--    const-class v3, Lcom/samsung/android/media/codec/VideoTranscodingService;
--
--    invoke-static {v2, v3}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Ljava/lang/Class;)V
--    :try_end_3
--    .catchall {:try_start_3 .. :try_end_3} :catchall_3
--
--    goto :goto_3
--
--    :catchall_3
--    move-exception v2
--
-     const-string v3, "Failed to start VideoTranscodingService "
+     const-string/jumbo v2, "VideoTranscodingService"
  
-     invoke-static {v0, v3, v2}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
- 
--    :goto_3
-+    :goto_1
-     invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
- 
-     const/4 v2, 0x0
-@@ -142,23 +86,23 @@
- 
-     invoke-virtual {v1, p0}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
- 
--    :try_start_4
-+    :try_start_2
-     const-string/jumbo v2, "dsms"
- 
-     const-class v4, Lcom/samsung/android/jdsms/DsmsService;
- 
-     invoke-static {v2, v4}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Ljava/lang/Class;)V
--    :try_end_4
--    .catchall {:try_start_4 .. :try_end_4} :catchall_4
-+    :try_end_2
-+    .catchall {:try_start_2 .. :try_end_2} :catchall_2
- 
--    goto :goto_4
-+    goto :goto_2
- 
--    :catchall_4
-+    :catchall_2
-     move-exception v2
- 
-     invoke-static {p0, v2}, Lcom/android/server/SystemServer;->reportWtf(Ljava/lang/String;Ljava/lang/Throwable;)V
- 
--    :goto_4
-+    :goto_2
-     invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
- 
-     :cond_0
-@@ -166,7 +110,7 @@
- 
-     invoke-virtual {v1, p0}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
- 
--    :try_start_5
-+    :try_start_3
-     const-string/jumbo p0, "mpos_service"
- 
-     new-instance v2, Lcom/android/server/SystemServer$5;
-@@ -174,10 +118,10 @@
-     invoke-direct {v2, v3}, Lcom/android/server/SystemServer$5;-><init>(I)V
- 
-     invoke-static {p0, v2}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Landroid/os/IServiceCreator;)V
--    :try_end_5
--    .catch Ljava/lang/Exception; {:try_start_5 .. :try_end_5} :catch_0
-+    :try_end_3
-+    .catch Ljava/lang/Exception; {:try_start_3 .. :try_end_3} :catch_0
- 
--    goto :goto_5
-+    goto :goto_3
- 
-     :catch_0
-     move-exception p0
-@@ -188,14 +132,14 @@
- 
-     invoke-virtual {p0}, Ljava/lang/Exception;->printStackTrace()V
- 
--    :goto_5
-+    :goto_3
-     invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
- 
-     const-string p0, "Email Keystore Service"
- 
-     invoke-virtual {v1, p0}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
- 
--    :try_start_6
-+    :try_start_4
-     invoke-static {v0, p0}, Landroid/util/Slog;->i(Ljava/lang/String;Ljava/lang/String;)I
- 
-     const-string/jumbo p0, "emailksproxy"
-@@ -207,26 +151,26 @@
-     invoke-direct {v2, v3}, Lcom/android/server/SystemServer$5;-><init>(I)V
- 
-     invoke-static {p0, v2}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Landroid/os/IServiceCreator;)V
--    :try_end_6
--    .catchall {:try_start_6 .. :try_end_6} :catchall_5
-+    :try_end_4
-+    .catchall {:try_start_4 .. :try_end_4} :catchall_3
- 
--    goto :goto_6
-+    goto :goto_4
- 
--    :catchall_5
-+    :catchall_3
-     move-exception p0
- 
-     const-string v2, "Failure starting Email Keystore Service"
- 
-     invoke-static {v0, v2, p0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
- 
--    :goto_6
-+    :goto_4
-     invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
- 
-     const-string/jumbo p0, "SemSsdidManagerService"
- 
-     invoke-virtual {v1, p0}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
- 
--    :try_start_7
-+    :try_start_5
-     const-string/jumbo p0, "sem_ssdid"
- 
-     new-instance v2, Lcom/android/server/SystemServer$$ExternalSyntheticLambda12;
-@@ -234,19 +178,19 @@
-     invoke-direct {v2}, Ljava/lang/Object;-><init>()V
- 
-     invoke-static {p0, v2}, Landroid/os/ServiceManager;->addService(Ljava/lang/String;Landroid/os/IServiceCreator;)V
--    :try_end_7
--    .catchall {:try_start_7 .. :try_end_7} :catchall_6
-+    :try_end_5
-+    .catchall {:try_start_5 .. :try_end_5} :catchall_4
- 
--    goto :goto_7
-+    goto :goto_5
- 
--    :catchall_6
-+    :catchall_4
-     move-exception p0
- 
-     const-string v2, "Failure starting SemSsdidManagerService"
- 
-     invoke-static {v0, v2, p0}, Landroid/util/Slog;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
- 
--    :goto_7
-+    :goto_5
-     invoke-virtual {v1}, Landroid/util/TimingsTraceLog;->traceEnd()V
- 
-     return-void
--- 
-2.43.0
-
+     invoke-virtual {v1, v2}, Lcom/android/server/utils/TimingsTraceAndSlog;->traceBegin(Ljava/lang/String;)V
