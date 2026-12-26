@@ -51,9 +51,6 @@ if [ -f "$OUT/calls.bin" ]; then
             "SMALI_PATCH" | "SMALI_SET_BOOL")
                 COPY_SMALI "$A/${B//system\//}" "$C"
                 ;;
-            "HEX_PATCH")
-                COPY "$A" "files/${A#"$WORK_DIR"/}"
-                ;;
         esac
     done < "$OUT/calls.bin"
     sort -u "$OUT/calls.tmp" > "$OUT/calls.txt"
@@ -63,6 +60,12 @@ fi
 COPY "$WORK_DIR/.deferred_patches" "deferred_patches.txt"
 COPY "$OUT_DIR/config.sh" "config.sh"
 COPY "$OUT_DIR/build.log" "build.log"
+
+# Resource names, to check the IDs used by the patches
+COPY "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/res/values/public.xml" "donor/SecSettings-public.xml"
+
+# Calls to compiler helpers that this donor does not have (they only fail at runtime)
+python3 "$SRC_DIR/scripts/internal/check_smali_refs.py" "$APKTOOL_DIR" > "$OUT/missing_refs.txt"
 
 # Donor values for unica/configs/essi.sh
 COPY "$DONOR/.extracted" "donor/version.txt"
@@ -81,7 +84,8 @@ done < <(find "$DONOR" -type f \( -name "build.prop" -o -name "floating_feature.
     echo "- Would stop the build: $(COUNT "$OUT/failures.txt")"
     echo "- Failed patch/file calls: $(COUNT "$OUT/calls.txt")"
     echo "- Deferred by --debug: $(COUNT "$OUT/deferred_patches.txt")"
-    for f in failures calls deferred_patches; do
+    echo "- Missing compiler helpers: $(COUNT "$OUT/missing_refs.txt")"
+    for f in failures calls deferred_patches missing_refs; do
         [ -s "$OUT/$f.txt" ] || continue
         printf '\n<details><summary>%s</summary>\n\n```\n' "$f"
         head -n 300 "$OUT/$f.txt"

@@ -23,6 +23,11 @@ _COLLECT_CALL()
     if [ "$RC" -ne 0 ]; then
         # NUL separated: module, function, 3 arguments
         printf '%s\0' "${COLLECT_MODPATH#"$SRC_DIR"/}" "$1" "${2:-}" "${3:-}" "${4:-}" >> "$COLLECT_DIR/calls.bin"
+        # Files unpacked from an APEX are deleted by the module, keep them now
+        if [[ "$1" == "HEX_PATCH" ]] && [ -f "$2" ]; then
+            mkdir -p "$COLLECT_DIR/files/binaries"
+            cp -f "$2" "$COLLECT_DIR/files/binaries/"
+        fi
     fi
     return "$RC"
 }
