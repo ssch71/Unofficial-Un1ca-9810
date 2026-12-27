@@ -81,11 +81,13 @@ done < <(find "$DONOR" -type f \( -name "build.prop" -o -name "floating_feature.
     else
         echo "- 32-bit runtime: **no**"
     fi
+    # Written by the modules that decide at build time
+    cat "$OUT"/status-*.txt 2> /dev/null
     echo "- Would stop the build: $(COUNT "$OUT/failures.txt")"
     echo "- Failed patch/file calls: $(COUNT "$OUT/calls.txt")"
     echo "- Deferred by --debug: $(COUNT "$OUT/deferred_patches.txt")"
     echo "- Missing compiler helpers: $(COUNT "$OUT/missing_refs.txt")"
-    for f in failures calls deferred_patches missing_refs; do
+    for f in failures calls runtime32 deferred_patches missing_refs; do
         [ -s "$OUT/$f.txt" ] || continue
         printf '\n<details><summary>%s</summary>\n\n```\n' "$f"
         head -n 300 "$OUT/$f.txt"

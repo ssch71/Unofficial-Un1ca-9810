@@ -1,0 +1,4 @@
+id=app_runtime32
+name=Exynos9810 32-bit app support
+author=ssch71
+description=Starts the 32-bit zygote on donors that still ship the 32-bit system, with a gralloc2-capable 32-bit libui.
