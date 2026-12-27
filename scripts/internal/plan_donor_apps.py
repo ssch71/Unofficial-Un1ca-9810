@@ -119,13 +119,16 @@ def main():
         if path.parent.name not in ("permissions", "default-permissions", "sysconfig"):
             continue
         rel = path.relative_to(fw)
-        if (work / rel).exists():
-            continue
         text = path.read_text(errors="replace")
-        # Only files about these packages: the general ones belong to the donor
+        # Files that are only about these packages have to match the new apps, also when the donor has
+        # its own version. The general ones belong to the donor.
         named = set(re.findall(r'\bpackage="([^"]+)"', text))
         if named and named <= set(packages):
-            add(rel)
+            if not (work / rel).exists() or (work / rel).read_bytes() != path.read_bytes():
+                add(rel)
+            continue
+        if (work / rel).exists():
+            continue
         for name, jar in re.findall(r'<library\s+name="([^"]+)"\s+file="/system/([^"]+)"', text):
             if name in java_libs and (fw / jar).exists() and not (work / jar).exists():
                 add(rel)
