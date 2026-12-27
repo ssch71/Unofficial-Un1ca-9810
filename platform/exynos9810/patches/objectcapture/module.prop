@@ -1,0 +1,4 @@
+id=objectcapture
+name=Exynos 9810 object capture
+author=ssch71
+description=Object capture library with kernels for the Mali-G72, needed by the stretched lock screen clock
