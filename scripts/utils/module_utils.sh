@@ -206,6 +206,12 @@ HEX_PATCH()
         return 1
     fi
 
+    local MATCHES
+    MATCHES="$(xxd -p -c 0 "$FILE" | grep -o "$FROM" | wc -l)"
+    if [ "$MATCHES" -gt "1" ]; then
+        LOGW "\"$FROM\" is not unique in ${FILE//$WORK_DIR/} ($MATCHES matches), only the first one is patched"
+    fi
+
     LOG "- Patching \"$FROM\" to \"$TO\" in ${FILE//$WORK_DIR/}"
     xxd -p -c 0 "$FILE" | sed "s/$FROM/$TO/" | xxd -r -p > "$FILE.tmp"
     mv "$FILE.tmp" "$FILE"

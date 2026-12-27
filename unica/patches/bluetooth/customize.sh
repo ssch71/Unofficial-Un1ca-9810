@@ -254,11 +254,11 @@ else
 fi
 
 # Disable VaultKeeper support
-# Before: [ldrb w8, [x20, #0x495]; tbnz w8, #0, #+0xa8] (Android 17; Android 16 was 28f7773948050037)
+# Before: [ldrb w8, [x20, #0x4a5]; tbnz w8, #0, #+0xa8] (A25 5G; S24 FE was 8856523948050037)
 # After: [b #0xXXXXXX]
-LOG "- Patching \"8856523948050037\" to \"885652392a000014\" in apex_payload/lib64/libbluetooth_jni.so"
+LOG "- Patching \"8896523948050037\" to \"889652392a000014\" in apex_payload/lib64/libbluetooth_jni.so"
 HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
-    "8856523948050037" "885652392a000014" > /dev/null
+    "8896523948050037" "889652392a000014" > /dev/null
 
 # Legacy Broadcom controllers (Exynos9810: BCM4361) answer the Samsung vendor capabilities command with 16 bytes in an
 # older layout. The Android 17 stack maps them onto its 25-byte struct and turns on DBFW/DBFW+ features, then sends
@@ -280,12 +280,21 @@ if [[ "$TARGET_PLATFORM" == "exynos9810" ]]; then
         "20be9f52c1008052e3031faaff2b0179e89300b920013fd6" "20be9f52c1008052e3031faaff2b0179e89300b91f2003d5" > /dev/null
     # Guard legacy btif_a2dp_audio_interface_start_session fallback against aborting (Check failed: btAudio != nullptr)
     # if vendor.audio-hal restarts while A2DP is active.
-    LOG "- Patching \"3f2303d55e8600f8fd7bbba9fc0b00f9\" to \"3f2303d5bf2303d5c0035fd61f2003d5\" in apex_payload/lib64/libbluetooth_jni.so"
+    # The first 16 bytes are a common function prologue (hundreds of matches, the first one belongs to
+    # createBondOutOfBandNative), so match up to the line number (0x148) that only this function has.
+    # Before: [paciasp; str x30, [x18], #8; stp x29, x30, [sp, #-0x50]!; str x28, [sp, #0x10]; ...]
+    # After: [paciasp; autiasp; ret; nop; ...]
+    BT_START_SESSION="f85f02a9f65703a9f44f04a9fd030091ff0307d155d03bd50929805214cfffd0"
+    LOG "- Patching btif_a2dp_audio_interface_start_session in apex_payload/lib64/libbluetooth_jni.so"
     HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
-        "3f2303d55e8600f8fd7bbba9fc0b00f9" "3f2303d5bf2303d5c0035fd61f2003d5" > /dev/null
-    LOG "- Patching \"08655a391f05007181000054adcd0594\" to \"08655a391f05007104000014adcd0594\" in apex_payload/lib64/libbluetooth_jni.so"
+        "3f2303d55e8600f8fd7bbba9fc0b00f9$BT_START_SESSION" "3f2303d5bf2303d5c0035fd61f2003d5$BT_START_SESSION" > /dev/null
+    unset BT_START_SESSION
+    # btif_a2dp_source_start_session_delayed: never call it.
+    # Before: [ldrb w8, [x8, #0x6b9]; cmp w8, #0x1; b.ne #+0x10; bl ...]
+    # After: [...; b #+0x10; bl ...]
+    LOG "- Patching \"08e55a391f050071810000540ad00594\" to \"08e55a391f050071040000140ad00594\" in apex_payload/lib64/libbluetooth_jni.so"
     HEX_PATCH "$TMP_DIR/unknown/apex_payload/lib64/libbluetooth_jni.so" \
-        "08655a391f05007181000054adcd0594" "08655a391f05007104000014adcd0594" > /dev/null
+        "08e55a391f050071810000540ad00594" "08e55a391f050071040000140ad00594" > /dev/null
 fi
 
 BUILD_APK_IN_APEX "$TMP_DIR/unknown/apex_payload/app/$BT_APP_DIR/Bluetooth.apk"

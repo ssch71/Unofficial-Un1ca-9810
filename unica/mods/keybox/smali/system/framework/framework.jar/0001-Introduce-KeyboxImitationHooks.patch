@@ -1319,7 +1319,7 @@ index 00000000..c7a0cd3f
 +
 +    const-string v1, "digest"
 +
-+    invoke-static {p0, v0, v1}, Landroid/app/PropertyInvalidatedCache$Args$$ExternalSyntheticRecord0;->m([Ljava/lang/Object;Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/String;
++    invoke-static {p0}, Ljava/util/Arrays;->toString([Ljava/lang/Object;)Ljava/lang/String;
 +
 +    move-result-object p0
 +
