@@ -70,3 +70,12 @@ SET_PROP "vendor" "ro.surface_flinger.vsync_event_phase_offset_ns" "2000000"
 SET_PROP "vendor" "ro.surface_flinger.vsync_sf_event_phase_offset_ns" "6000000"
 SET_PROP "vendor" "debug.sf.latch_unsignaled" "1"
 SET_PROP "vendor" "service.sf.prime_shader_cache" "1"
+
+# The vendor build.prop comes from a bring-up build that logs everything, also on release builds: all
+# Samsung processes at every level and the audio DSP debug path. Both cost CPU time and I/O all the time.
+if ! $DEBUG; then
+    for p in "persist.log.semlevel" "ro.config.systemaudiodebug"; do
+        SET_PROP "vendor" "$p" --delete
+    done
+    unset p
+fi

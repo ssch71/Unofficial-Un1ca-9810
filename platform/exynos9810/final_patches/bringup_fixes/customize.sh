@@ -106,10 +106,14 @@ for group in top-app foreground; do
     echo 1 > /dev/stune/$group/schedtune.prefer_idle 2>/dev/null
 done
 
-# Keep SystemUI, One UI Home and Samsung Keyboard compiled with "speed" against the
-# current boot image. No-op when already compiled; recompiles after a framework change.
+# Keep SystemUI, One UI Home, Samsung Keyboard and the apps opened most compiled with "speed"
+# against the current boot image: the ROM ships without the precompiled code of its patched apps,
+# so they would run interpreted until the nightly job. No-op when already compiled; recompiles
+# after a framework change.
 (
-    for pkg in com.android.systemui com.sec.android.app.launcher com.samsung.android.honeyboard; do
+    for pkg in com.android.systemui com.sec.android.app.launcher com.samsung.android.honeyboard \
+            com.android.settings com.samsung.android.dialer com.samsung.android.incallui \
+            com.sec.android.app.camera; do
         cmd package compile -m speed "$pkg" >/dev/null 2>&1
     done
 ) &
