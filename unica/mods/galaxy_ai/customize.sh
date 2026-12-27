@@ -29,10 +29,9 @@ else
     AI_APPS=()
     AI_REPORT="- Galaxy AI: **on**"
     # replace: the A series gets a basic build of these, or none; add: only when the donor does not have the app
-    # SamsungSmartSuggestions is Personal Data Intelligence, Bixby is also what the S9's Bixby button opens
+    # SamsungSmartSuggestions is Personal Data Intelligence. Bixby itself is left out: it does not run on the S9
     for a in replace:SamsungSmartSuggestions replace:SamsungIntelliVoiceServices replace:PhotoEditor_AIFull \
-            replace:VisualCloudCore replace:Bixby replace:BixbyWakeup replace:BixbyInterpreter \
-            add:SamsungAiCore add:Moments; do
+            replace:VisualCloudCore replace:BixbyInterpreter add:SamsungAiCore add:Moments; do
         NAME="${a#*:}"
         APP=""
         for d in app priv-app; do

@@ -41,13 +41,13 @@
 
     new-array v1, v0, [Ljava/lang/CharSequence;
 
-    const-string v2, "Bixby (default)"
+    const-string v2, "None"
 
     const/4 v3, 0x0
 
     aput-object v2, v1, v3
 
-    const-string v2, "Google Gemini"
+    const-string v2, "Google Gemini (default)"
 
     const/4 v4, 0x1
 
@@ -93,7 +93,7 @@
 
     const-string v0, "persist.sys.unica.bixby_action"
 
-    invoke-static {v0, v3}, Landroid/os/SemSystemProperties;->getInt(Ljava/lang/String;I)I
+    invoke-static {v0, v4}, Landroid/os/SemSystemProperties;->getInt(Ljava/lang/String;I)I
 
     move-result v0
 
@@ -104,7 +104,7 @@
     if-lt v0, v1, :unica_bixby_value_valid
 
     :unica_bixby_reset_value
-    const/4 v0, 0x0
+    const/4 v0, 0x1
 
     :unica_bixby_value_valid
 

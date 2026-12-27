@@ -31,6 +31,18 @@ system/lib64/libssu_keystore2.so
 system/priv-app/SsuService
 "
 
+# Bixby: its server turns the service off on these devices. BixbyInterpreter is the translator and stays.
+SYSTEM_DEBLOAT+="
+system/app/BixbyWakeup
+system/etc/default-permissions/default-permissions-com.samsung.android.bixby.agent.xml
+system/etc/default-permissions/default-permissions-com.samsung.android.bixby.wakeup.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.bixby.agent.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.bixby.wakeup.xml
+system/etc/permissions/signature-permissions-com.samsung.android.bixby.agent.xml
+system/priv-app/Bixby
+system/priv-app/BixbyWakeup
+"
+
 # Korean carrier apps and stores. Keep telephony, IMS, CSC and USIM services.
 # SetupWizard skips carrier location consent when its app is not installed.
 SYSTEM_DEBLOAT+="
