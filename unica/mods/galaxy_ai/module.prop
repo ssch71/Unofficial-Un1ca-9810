@@ -1,0 +1,4 @@
+id=galaxy_ai
+name=Galaxy AI
+author=ssch71
+description=Enables Galaxy AI on donors that ship without it, with the apps of the first SOURCE_EXTRA_FIRMWARES entry.
