@@ -19,6 +19,9 @@ HEX_PATCH "$WORK_DIR/system/system/lib64/libhwui.so" \
 # - Disable background perfmond Perfetto overhead.
 # - Use 6 dex2oat threads so background AOT compilation (speed-profile) completes faster.
 SET_PROP "system" "debug.sf.auto_latch_unsignaled" "false"
+# The A25 has no live blur and leaves it off in SurfaceFlinger; without this, blurred areas are see-through
+SET_PROP "system" "ro.surface_flinger.supports_background_blur" "1"
+
 SET_PROP "system" "ro.surface_flinger.set_idle_timer_ms" "0"
 SET_PROP "system" "ro.surface_flinger.set_touch_timer_ms" "0"
 SET_PROP "system" "dalvik.vm.dex2oat-threads" "6"
